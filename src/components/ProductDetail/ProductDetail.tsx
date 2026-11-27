@@ -1,0 +1,52 @@
+import { ArrowUpRight } from 'lucide-react';
+import { formatShortDate } from '../../lib/date';
+import { formatBrl } from '../../lib/price';
+import type { Product } from '../../types/product';
+import { ButtonLink } from '../Button/Button';
+import { ProductImage } from '../ProductImage/ProductImage';
+import { TextButton } from '../TextButton/TextButton';
+import styles from './ProductDetail.module.css';
+
+export const PRODUCT_DETAIL_TITLE_ID = 'product-detail-title';
+
+interface ProductDetailProps {
+  product: Product;
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+export function ProductDetail({ product, onEdit, onDelete }: ProductDetailProps) {
+  return (
+    <article className={styles.detail}>
+      <ProductImage
+        className={styles.image}
+        blob={product.imageUpload ?? product.imageAuto}
+        name={product.name}
+        variant="detail"
+      />
+      <div className={styles.info}>
+        <p className={styles.store}>{product.store}</p>
+        <h2 id={PRODUCT_DETAIL_TITLE_ID} className={styles.name}>
+          {product.name}
+        </h2>
+        <p className={styles.price}>{formatBrl(product.price)}</p>
+        <p className={styles.date}>Adicionado em {formatShortDate(product.createdAt)}</p>
+        <a className={styles.url} href={product.url} target="_blank" rel="noopener noreferrer">
+          {product.url}
+        </a>
+        <div className={styles.actions}>
+          <ButtonLink href={product.url} target="_blank" rel="noopener noreferrer" fullWidth>
+            Ver na loja
+            <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
+          </ButtonLink>
+          <div className={styles.secondary}>
+            <TextButton onClick={onEdit}>Editar</TextButton>
+            <TextButton tone="danger" onClick={onDelete}>
+              Excluir
+            </TextButton>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
