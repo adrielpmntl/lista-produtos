@@ -31,6 +31,11 @@ export function useProductFilters(products: Product[]) {
       .sort(compareProducts(sort));
   }, [products, normalizedQuery, debouncedMin, debouncedMax, sort]);
 
+  const visibleTotalPrice = useMemo(
+    () => visibleProducts.reduce((sum, product) => sum + product.price, 0),
+    [visibleProducts],
+  );
+
   const hasPriceFilter = minPrice !== null || maxPrice !== null;
   const isFiltering = normalizedQuery !== '' || debouncedMin !== null || debouncedMax !== null;
   const transitionKey = `${normalizedQuery}|${sort}|${debouncedMin}|${debouncedMax}`;
@@ -56,6 +61,7 @@ export function useProductFilters(products: Product[]) {
     maxPrice,
     setMaxPrice,
     visibleProducts,
+    visibleTotalPrice,
     hasPriceFilter,
     isFiltering,
     transitionKey,

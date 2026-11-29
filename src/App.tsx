@@ -149,6 +149,7 @@ export function App() {
         <PageTitle
           total={products.length}
           visible={filters.visibleProducts.length}
+          visibleTotalPrice={filters.visibleTotalPrice}
           filtering={filters.isFiltering}
         />
         {content}
