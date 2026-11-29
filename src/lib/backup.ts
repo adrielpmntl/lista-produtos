@@ -1,5 +1,6 @@
 import type { Product } from '../types/product';
 import { formatIsoDay } from './date';
+import { normalizePriority } from './priority';
 import { blobToDataUrl, dataUrlToBlob } from './image';
 import { storeFromUrl } from './url';
 
@@ -82,6 +83,7 @@ async function fromBackupProduct(value: unknown): Promise<Product> {
     store: typeof store === 'string' && store ? store : storeFromUrl(url),
     imageAuto: await optionalImage(value.imageAuto),
     imageUpload: await optionalImage(value.imageUpload),
+    priority: normalizePriority(value.priority),
     createdAt,
     updatedAt: typeof updatedAt === 'number' ? updatedAt : createdAt,
   };

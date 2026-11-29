@@ -4,6 +4,7 @@ import type { Product, ProductInput } from '../../types/product';
 import { Button } from '../Button/Button';
 import { ImagePicker } from '../ImagePicker/ImagePicker';
 import { PriceInput } from '../PriceInput/PriceInput';
+import { PriorityPicker } from '../PriorityPicker/PriorityPicker';
 import { TextButton } from '../TextButton/TextButton';
 import { TextField } from '../TextField/TextField';
 import styles from './ProductForm.module.css';
@@ -114,6 +115,7 @@ export function ProductForm({ product, products, onSubmit, onCancel, onViewProdu
             onChange={form.changePrice}
             message={form.priceMessage}
           />
+          <PriorityPicker id="form-priority" value={form.priority} onChange={form.changePriority} />
 
           <div className={styles.actions}>
             <TextButton onClick={onCancel}>Cancelar</TextButton>

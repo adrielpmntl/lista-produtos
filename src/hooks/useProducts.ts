@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { deleteProduct, getAllProducts, saveProduct, saveProducts } from '../lib/db';
+import { normalizePriority } from '../lib/priority';
 import { storeFromUrl } from '../lib/url';
-import type { ImportMode, Product, ProductInput } from '../types/product';
+import type { ImportMode, Priority, Product, ProductInput } from '../types/product';
+
+function withDefaults(product: Product): Product {
+  return { ...product, priority: normalizePriority(product.priority) };
+}
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -11,7 +16,7 @@ export function useProducts() {
     let active = true;
     getAllProducts()
       .then((stored) => {
-        if (active) setProducts(stored);
+        if (active) setProducts(stored.map(withDefaults));
       })
       .finally(() => {
         if (active) setLoaded(true);
@@ -47,6 +52,12 @@ export function useProducts() {
     return product;
   }, []);
 
+  const setPriority = useCallback(async (original: Product, priority: Priority | null) => {
+    const product: Product = { ...original, priority, updatedAt: Date.now() };
+    await saveProduct(product);
+    setProducts((current) => current.map((item) => (item.id === product.id ? product : item)));
+  }, []);
+
   const removeProduct = useCallback(async (id: string) => {
     await deleteProduct(id);
     setProducts((current) => current.filter((item) => item.id !== id));
@@ -64,5 +75,5 @@ export function useProducts() {
     setProducts((current) => [...current, ...additions]);
   }, []);
 
-  return { products, loaded, addProduct, updateProduct, removeProduct, importProducts };
+  return { products, loaded, addProduct, updateProduct, setPriority, removeProduct, importProducts };
 }

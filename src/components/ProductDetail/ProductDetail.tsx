@@ -1,8 +1,9 @@
 import { ArrowUpRight } from 'lucide-react';
 import { formatShortDate } from '../../lib/date';
 import { formatBrl } from '../../lib/price';
-import type { Product } from '../../types/product';
+import type { Priority, Product } from '../../types/product';
 import { ButtonLink } from '../Button/Button';
+import { PriorityPicker } from '../PriorityPicker/PriorityPicker';
 import { ProductImage } from '../ProductImage/ProductImage';
 import { TextButton } from '../TextButton/TextButton';
 import styles from './ProductDetail.module.css';
@@ -13,9 +14,10 @@ interface ProductDetailProps {
   product: Product;
   onEdit: () => void;
   onDelete: () => void;
+  onPriorityChange: (priority: Priority | null) => void;
 }
 
-export function ProductDetail({ product, onEdit, onDelete }: ProductDetailProps) {
+export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: ProductDetailProps) {
   return (
     <article className={styles.detail}>
       <ProductImage
@@ -30,6 +32,9 @@ export function ProductDetail({ product, onEdit, onDelete }: ProductDetailProps)
           {product.name}
         </h2>
         <p className={styles.price}>{formatBrl(product.price)}</p>
+        <div className={styles.priority}>
+          <PriorityPicker id="detail-priority" value={product.priority} onChange={onPriorityChange} />
+        </div>
         <p className={styles.date}>Adicionado em {formatShortDate(product.createdAt)}</p>
         <a className={styles.url} href={product.url} target="_blank" rel="noopener noreferrer">
           {product.url}

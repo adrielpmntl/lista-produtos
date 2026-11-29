@@ -42,6 +42,10 @@
   color: var(--color-text-muted);
 }
 
+.priority {
+  margin-top: 28px;
+}
+
 .date {
   margin-top: 28px;
   font-size: 13px;

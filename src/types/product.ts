@@ -1,3 +1,7 @@
+export type Priority = 'low' | 'medium' | 'high';
+
+export type PriorityFilter = Priority | 'none';
+
 export interface Product {
   id: string;
   url: string;
@@ -6,6 +10,7 @@ export interface Product {
   store: string;
   imageAuto: Blob | null;
   imageUpload: Blob | null;
+  priority: Priority | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -16,8 +21,9 @@ export interface ProductInput {
   price: number;
   imageAuto: Blob | null;
   imageUpload: Blob | null;
+  priority: Priority | null;
 }
 
-export type SortOption = 'recent' | 'oldest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc';
+export type SortOption = 'recent' | 'oldest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'priority-desc';
 
 export type ImportMode = 'replace' | 'merge';

@@ -36,7 +36,8 @@ function pluralize(count: number, singular: string, plural: string): string {
 export function App() {
   const { theme, setTheme } = useTheme();
   const compact = useMediaQuery(MOBILE_QUERY);
-  const { products, loaded, addProduct, updateProduct, removeProduct, importProducts } = useProducts();
+  const { products, loaded, addProduct, updateProduct, setPriority, removeProduct, importProducts } =
+    useProducts();
   const filters = useProductFilters(products);
   const backup = useBackup(products, importProducts);
   const mainRef = useRef<HTMLElement>(null);
@@ -103,6 +104,8 @@ export function App() {
     onMinPriceChange: filters.setMinPrice,
     maxPrice: filters.maxPrice,
     onMaxPriceChange: filters.setMaxPrice,
+    priorities: filters.priorities,
+    onTogglePriority: filters.togglePriority,
     onClear: filters.clearFilters,
   };
 
@@ -141,7 +144,7 @@ export function App() {
         query={filters.query}
         onQueryChange={filters.setQuery}
         filters={filterPanel}
-        filterActive={filters.hasPriceFilter}
+        filterActive={filters.hasActiveFilter}
         onAdd={openAdd}
       />
 
@@ -184,6 +187,7 @@ export function App() {
             product={detailProduct}
             onEdit={() => openEdit(detailProduct.id)}
             onDelete={() => setDeleteId(detailProduct.id)}
+            onPriorityChange={(priority) => void setPriority(detailProduct, priority)}
           />
         ) : null}
       </Modal>

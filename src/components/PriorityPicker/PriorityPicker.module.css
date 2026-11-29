@@ -1,0 +1,47 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 30px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 5px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--color-text-subtle);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: color var(--duration-fast) var(--ease-out), background-size var(--duration-base) var(--ease-out);
+}
+
+.option:hover {
+  color: var(--color-text-muted);
+}
+
+.option[aria-pressed='true'] {
+  color: var(--color-text);
+  background-size: 100% 1px;
+}
+
+.text {
+  line-height: 1.2;
+}

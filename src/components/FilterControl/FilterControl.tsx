@@ -26,11 +26,11 @@ export function FilterControl({ compact, active, ...panelProps }: FilterControlP
       onClick={() => setOpen((current) => !current)}
       aria-expanded={open}
       aria-haspopup="dialog"
-      aria-label={compact ? (active ? 'Filtrar (filtro de preço ativo)' : 'Filtrar') : undefined}
+      aria-label={compact ? (active ? 'Filtrar (filtro ativo)' : 'Filtrar') : undefined}
     >
       {compact ? <SlidersHorizontal size={20} strokeWidth={1.25} aria-hidden="true" /> : <span>Filtrar</span>}
       {active ? <span className={styles.dot} aria-hidden="true" /> : null}
-      {active && !compact ? <span className="visually-hidden">(filtro de preço ativo)</span> : null}
+      {active && !compact ? <span className="visually-hidden">(filtro ativo)</span> : null}
     </button>
   );
 

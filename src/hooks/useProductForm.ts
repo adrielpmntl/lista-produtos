@@ -4,7 +4,7 @@ import { extractFromUrl, isAbortError, type PriceIssue } from '../lib/extraction
 import { isSupportedUpload, optimizeImage } from '../lib/image';
 import { currencyName, formatForeignPrice } from '../lib/price';
 import { isHttpUrl, normalizeProductUrl } from '../lib/url';
-import type { Product, ProductInput } from '../types/product';
+import type { Priority, Product, ProductInput } from '../types/product';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const EXTRACT_DEBOUNCE_MS = 600;
@@ -43,6 +43,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
   const [price, setPriceState] = useState<number | null>(product?.price ?? null);
   const [imageAuto, setImageAuto] = useState<Blob | null>(product?.imageAuto ?? null);
   const [imageUpload, setImageUpload] = useState<Blob | null>(product?.imageUpload ?? null);
+  const [priority, setPriority] = useState<Priority | null>(product?.priority ?? null);
   const [status, setStatus] = useState<ExtractionStatus>('idle');
   const [priceIssue, setPriceIssue] = useState<PriceIssue | null>(null);
   const [imageMissing, setImageMissing] = useState(false);
@@ -177,12 +178,12 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
 
     setSubmitting(true);
     try {
-      await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload });
+      await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload, priority });
       return true;
     } finally {
       setSubmitting(false);
     }
-  }, [url, name, price, imageAuto, imageUpload, onSubmit]);
+  }, [url, name, price, imageAuto, imageUpload, priority, onSubmit]);
 
   const priceWarning = price === null && priceIssue ? describePriceIssue(priceIssue) : null;
   const imageWarning =
@@ -197,6 +198,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     price,
     imageAuto,
     imageUpload,
+    priority,
     image: imageUpload ?? imageAuto,
     isExtracting: status === 'loading',
     imageBusy,
@@ -208,6 +210,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     changeUrl,
     changeName,
     changePrice,
+    changePriority: setPriority,
     uploadFile,
     uploadFromLink,
     removeUpload,

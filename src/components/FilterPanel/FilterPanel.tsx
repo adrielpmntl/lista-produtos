@@ -1,6 +1,8 @@
+import { PRIORITY_FILTERS } from '../../lib/priority';
 import { SORT_OPTIONS } from '../../lib/sort';
-import type { SortOption } from '../../types/product';
+import type { PriorityFilter, SortOption } from '../../types/product';
 import { PriceInput } from '../PriceInput/PriceInput';
+import { PriorityDots } from '../PriorityDots/PriorityDots';
 import { TextButton } from '../TextButton/TextButton';
 import styles from './FilterPanel.module.css';
 
@@ -11,6 +13,8 @@ export interface FilterPanelProps {
   onMinPriceChange: (value: number | null) => void;
   maxPrice: number | null;
   onMaxPriceChange: (value: number | null) => void;
+  priorities: PriorityFilter[];
+  onTogglePriority: (value: PriorityFilter) => void;
   onClear: () => void;
 }
 
@@ -21,6 +25,8 @@ export function FilterPanel({
   onMinPriceChange,
   maxPrice,
   onMaxPriceChange,
+  priorities,
+  onTogglePriority,
   onClear,
 }: FilterPanelProps) {
   return (
@@ -63,6 +69,25 @@ export function FilterPanel({
             value={maxPrice}
             onChange={onMaxPriceChange}
           />
+        </div>
+      </fieldset>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>Prioridade</legend>
+        <div className={styles.options}>
+          {PRIORITY_FILTERS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={priorities.includes(option.value)}
+              className={styles.option}
+              onClick={() => onTogglePriority(option.value)}
+            >
+              <span className={styles.checkbox} aria-hidden="true" />
+              {option.label}
+              {option.value !== 'none' ? <PriorityDots className={styles.dots} priority={option.value} /> : null}
+            </button>
+          ))}
         </div>
       </fieldset>
 
