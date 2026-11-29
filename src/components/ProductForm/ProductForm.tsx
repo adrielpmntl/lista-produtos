@@ -87,7 +87,7 @@ export function ProductForm({ product, products, onSubmit, onCancel, onViewProdu
         <div className={styles.fields}>
           <TextField
             id="product-url"
-            label="Link do produto"
+            label="Link do produto (opcional)"
             type="url"
             inputMode="url"
             autoComplete="off"

@@ -12,13 +12,14 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onOpen }: ProductCardProps) {
   const price = formatBrl(product.price);
+  const store = product.store ? `, ${product.store}` : '';
   const priority = product.priority ? `, prioridade ${priorityLabel(product.priority).toLowerCase()}` : '';
   return (
     <button
       type="button"
       className={styles.card}
       onClick={() => onOpen(product.id)}
-      aria-label={`${product.name}, ${price}, ${product.store}${priority}`}
+      aria-label={`${product.name}, ${price}${store}${priority}`}
     >
       <span className={styles.media}>
         <ProductImage blob={product.imageUpload ?? product.imageAuto} name={product.name} />
@@ -26,7 +27,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
       </span>
       <span className={styles.name}>{product.name}</span>
       <span className={styles.price}>{price}</span>
-      <span className={styles.store}>{product.store}</span>
+      {product.store ? <span className={styles.store}>{product.store}</span> : null}
     </button>
   );
 }

@@ -169,8 +169,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
 
   const submit = useCallback(async () => {
     const nextErrors: FormErrors = {};
-    if (!url.trim()) nextErrors.url = 'Insira o link do produto.';
-    else if (!isHttpUrl(url)) nextErrors.url = 'Esse link não parece válido.';
+    if (url.trim() && !isHttpUrl(url)) nextErrors.url = 'Esse link não parece válido.';
     if (!name.trim()) nextErrors.name = 'Informe o nome do produto.';
     if (price === null) nextErrors.price = 'Informe o preço em reais.';
     setErrors(nextErrors);

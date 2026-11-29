@@ -27,7 +27,7 @@ export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: P
         variant="detail"
       />
       <div className={styles.info}>
-        <p className={styles.store}>{product.store}</p>
+        {product.store ? <p className={styles.store}>{product.store}</p> : null}
         <h2 id={PRODUCT_DETAIL_TITLE_ID} className={styles.name}>
           {product.name}
         </h2>
@@ -36,14 +36,18 @@ export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: P
           <PriorityPicker id="detail-priority" value={product.priority} onChange={onPriorityChange} />
         </div>
         <p className={styles.date}>Adicionado em {formatShortDate(product.createdAt)}</p>
-        <a className={styles.url} href={product.url} target="_blank" rel="noopener noreferrer">
-          {product.url}
-        </a>
+        {product.url ? (
+          <a className={styles.url} href={product.url} target="_blank" rel="noopener noreferrer">
+            {product.url}
+          </a>
+        ) : null}
         <div className={styles.actions}>
-          <ButtonLink href={product.url} target="_blank" rel="noopener noreferrer" fullWidth>
-            Ver na loja
-            <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
-          </ButtonLink>
+          {product.url ? (
+            <ButtonLink href={product.url} target="_blank" rel="noopener noreferrer" fullWidth>
+              Ver na loja
+              <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
+            </ButtonLink>
+          ) : null}
           <div className={styles.secondary}>
             <TextButton onClick={onEdit}>Editar</TextButton>
             <TextButton tone="danger" onClick={onDelete}>
