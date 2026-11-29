@@ -1,0 +1,132 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.drop {
+  position: relative;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: outline-color var(--duration-fast) var(--ease-out);
+}
+
+.dragging {
+  outline-color: var(--color-line-strong);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  aspect-ratio: 4 / 5;
+  padding: 24px;
+  background: var(--color-tile);
+  text-align: center;
+}
+
+.hint {
+  max-width: 200px;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 22px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-tile) 70%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  animation: fade var(--duration-base) var(--ease-out);
+}
+
+.loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--color-shimmer) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer 1.6s var(--ease-out) infinite;
+}
+
+.message {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--color-accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--color-line);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.linkRow:focus-within {
+  border-bottom-color: var(--color-line-strong);
+}
+
+.linkInput {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  outline: none;
+}
+
+.linkInput::placeholder {
+  color: var(--color-text-subtle);
+  font-style: italic;
+}
+
+.linkRow button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  animation: none;
+}
+
+@media (max-width: 767px) {
+  .drop {
+    width: min(62%, 240px);
+  }
+}
+
+@media (hover: none) {
+  .hint {
+    display: none;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

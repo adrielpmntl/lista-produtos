@@ -1,0 +1,52 @@
+.link {
+  display: inline-block;
+  padding-bottom: 3px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  animation: draw var(--duration-base) var(--ease-out);
+}
+
+.default {
+  color: var(--color-text);
+}
+
+.muted {
+  color: var(--color-text-subtle);
+  background-size: 0 1px;
+}
+
+.muted:hover {
+  color: var(--color-text);
+  background-size: 100% 1px;
+}
+
+.muted.active {
+  color: var(--color-text);
+  background-size: 100% 1px;
+}
+
+.danger {
+  color: var(--color-accent);
+}
+
+@keyframes draw {
+  from {
+    background-size: 0 1px;
+  }
+  to {
+    background-size: 100% 1px;
+  }
+}

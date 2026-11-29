@@ -1,0 +1,67 @@
+:root {
+  --font-serif: 'Cormorant Garamond', 'Cormorant', Garamond, 'Times New Roman', serif;
+
+  --color-bg: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #5f6062;
+  --color-text-subtle: #8a8b8d;
+  --color-line: #e2e3e5;
+  --color-line-strong: #1a1a1a;
+  --color-tile: #eef0f2;
+  --color-tile-text: #9a9c9f;
+  --color-accent: #a4583a;
+  --color-accent-soft: rgba(164, 88, 58, 0.08);
+  --color-button: #111111;
+  --color-button-hover: #2b2b2b;
+  --color-button-text: #ffffff;
+  --color-overlay: rgba(24, 24, 24, 0.38);
+  --color-shimmer: rgba(255, 255, 255, 0.55);
+
+  --space-page: clamp(20px, 7.3vw, 140px);
+  --space-header: clamp(20px, 2.4vw, 40px);
+  --header-height: 88px;
+  --grid-gap-x: 30px;
+  --grid-gap-y: 64px;
+  --radius-button: 6px;
+
+  --tracking-logo: 0.24em;
+  --tracking-title: 0.06em;
+  --tracking-caps: 0.14em;
+  --tracking-nav: 0.08em;
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 700ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #1d1b19;
+  --color-surface: #1d1b19;
+  --color-text: #f1ece4;
+  --color-text-muted: #b6afa5;
+  --color-text-subtle: #8d877e;
+  --color-line: #36322d;
+  --color-line-strong: #f1ece4;
+  --color-tile: #292622;
+  --color-tile-text: #7f796f;
+  --color-accent: #d38c66;
+  --color-accent-soft: rgba(211, 140, 102, 0.1);
+  --color-button: #f1ece4;
+  --color-button-hover: #ffffff;
+  --color-button-text: #1d1b19;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --color-shimmer: rgba(255, 255, 255, 0.06);
+
+  color-scheme: dark;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 64px;
+    --grid-gap-y: 48px;
+  }
+}
