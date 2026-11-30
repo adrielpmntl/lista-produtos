@@ -45,6 +45,11 @@
   --placeholder-size: 26px;
 }
 
+.thumb {
+  --image-padding: 6%;
+  --placeholder-size: 8px;
+}
+
 .preview {
   --image-padding: 8%;
   --placeholder-size: 15px;

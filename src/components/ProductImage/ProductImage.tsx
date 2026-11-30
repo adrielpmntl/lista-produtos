@@ -6,7 +6,7 @@ import styles from './ProductImage.module.css';
 interface ProductImageProps {
   blob: Blob | null;
   name: string;
-  variant?: 'card' | 'detail' | 'preview';
+  variant?: 'card' | 'detail' | 'preview' | 'thumb';
   className?: string;
 }
 

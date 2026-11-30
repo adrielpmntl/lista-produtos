@@ -11,6 +11,7 @@ export interface Product {
   imageAuto: Blob | null;
   imageUpload: Blob | null;
   priority: Priority | null;
+  purchasedAt: number | null;
   createdAt: number;
   updatedAt: number;
 }

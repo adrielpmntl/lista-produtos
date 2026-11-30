@@ -15,9 +15,17 @@ interface ProductDetailProps {
   onEdit: () => void;
   onDelete: () => void;
   onPriorityChange: (priority: Priority | null) => void;
+  onTogglePurchased: () => void;
 }
 
-export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: ProductDetailProps) {
+export function ProductDetail({
+  product,
+  onEdit,
+  onDelete,
+  onPriorityChange,
+  onTogglePurchased,
+}: ProductDetailProps) {
+  const purchased = product.purchasedAt !== null;
   return (
     <article className={styles.detail}>
       <ProductImage
@@ -36,6 +44,9 @@ export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: P
           <PriorityPicker id="detail-priority" value={product.priority} onChange={onPriorityChange} />
         </div>
         <p className={styles.date}>Adicionado em {formatShortDate(product.createdAt)}</p>
+        {purchased ? (
+          <p className={styles.purchased}>Comprado em {formatShortDate(product.purchasedAt ?? 0)}</p>
+        ) : null}
         {product.url ? (
           <a className={styles.url} href={product.url} target="_blank" rel="noopener noreferrer">
             {product.url}
@@ -49,6 +60,9 @@ export function ProductDetail({ product, onEdit, onDelete, onPriorityChange }: P
             </ButtonLink>
           ) : null}
           <div className={styles.secondary}>
+            <TextButton onClick={onTogglePurchased}>
+              {purchased ? 'Desmarcar compra' : 'Marcar como comprado'}
+            </TextButton>
             <TextButton onClick={onEdit}>Editar</TextButton>
             <TextButton tone="danger" onClick={onDelete}>
               Excluir

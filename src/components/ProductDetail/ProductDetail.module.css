@@ -55,6 +55,15 @@
   color: var(--color-text-subtle);
 }
 
+.purchased {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
 .url {
   margin-top: 8px;
   font-size: 15px;
@@ -84,8 +93,9 @@
 
 .secondary {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 32px;
+  gap: 16px 32px;
 }
 
 @media (max-width: 767px) {

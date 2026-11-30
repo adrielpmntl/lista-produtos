@@ -84,6 +84,7 @@ async function fromBackupProduct(value: unknown): Promise<Product> {
     imageAuto: await optionalImage(value.imageAuto),
     imageUpload: await optionalImage(value.imageUpload),
     priority: normalizePriority(value.priority),
+    purchasedAt: typeof value.purchasedAt === 'number' ? value.purchasedAt : null,
     createdAt,
     updatedAt: typeof updatedAt === 'number' ? updatedAt : createdAt,
   };

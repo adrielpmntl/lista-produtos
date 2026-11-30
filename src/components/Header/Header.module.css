@@ -33,6 +33,30 @@
   gap: 36px;
 }
 
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.textButton:hover {
+  color: var(--color-text);
+}
+
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--color-text);
+}
+
 .addIcon {
   display: grid;
   place-items: center;

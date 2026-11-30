@@ -38,6 +38,10 @@
   background-size: 100% 1px;
 }
 
+.inverse {
+  color: var(--color-button-text);
+}
+
 .danger {
   color: var(--color-accent);
 }

@@ -10,14 +10,17 @@ import { Modal } from './components/Modal/Modal';
 import { PageTitle } from './components/PageTitle/PageTitle';
 import { PRODUCT_DETAIL_TITLE_ID, ProductDetail } from './components/ProductDetail/ProductDetail';
 import { PRODUCT_FORM_TITLE_ID, ProductForm } from './components/ProductForm/ProductForm';
+import { PURCHASES_TITLE_ID, PurchasesPanel } from './components/PurchasesPanel/PurchasesPanel';
 import { TextButton } from './components/TextButton/TextButton';
+import { Toast } from './components/Toast/Toast';
 import { MOBILE_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import { useProductFilters } from './hooks/useProductFilters';
 import { useProducts } from './hooks/useProducts';
 import { useBackup } from './hooks/useBackup';
 import { useScrollToTopOnChange } from './hooks/useScrollToTopOnChange';
 import { useTheme } from './hooks/useTheme';
-import type { ProductInput } from './types/product';
+import { useToast } from './hooks/useToast';
+import type { Product, ProductInput } from './types/product';
 import styles from './App.module.css';
 
 const DELETE_TITLE_ID = 'delete-title';
@@ -36,9 +39,19 @@ function pluralize(count: number, singular: string, plural: string): string {
 export function App() {
   const { theme, setTheme } = useTheme();
   const compact = useMediaQuery(MOBILE_QUERY);
-  const { products, loaded, addProduct, updateProduct, setPriority, removeProduct, importProducts } =
-    useProducts();
-  const filters = useProductFilters(products);
+  const {
+    products,
+    loaded,
+    addProduct,
+    updateProduct,
+    setPriority,
+    setPurchasedAt,
+    removeProduct,
+    importProducts,
+  } = useProducts();
+  const wishlist = useMemo(() => products.filter((product) => product.purchasedAt === null), [products]);
+  const filters = useProductFilters(wishlist);
+  const { toast, showToast, dismissToast } = useToast();
   const backup = useBackup(products, importProducts);
   const mainRef = useRef<HTMLElement>(null);
   useScrollToTopOnChange(filters.transitionKey, mainRef);
@@ -46,6 +59,7 @@ export function App() {
   const [form, setForm] = useState<FormState>({ open: false, productId: null, session: 0 });
   const [detailId, setDetailId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [purchasesOpen, setPurchasesOpen] = useState(false);
 
   const editingProduct = useMemo(
     () => products.find((product) => product.id === form.productId) ?? null,
@@ -97,6 +111,20 @@ export function App() {
     setDetailId(null);
   }, [deleteId, removeProduct]);
 
+  const togglePurchased = useCallback(
+    async (product: Product) => {
+      const previous = product.purchasedAt;
+      await setPurchasedAt(product.id, previous === null ? Date.now() : null);
+      setDetailId(null);
+      showToast({
+        message: previous === null ? `${product.name} foi para Compras` : `${product.name} voltou para a vitrine`,
+        actionLabel: 'Desfazer',
+        onAction: () => void setPurchasedAt(product.id, previous),
+      });
+    },
+    [setPurchasedAt, showToast],
+  );
+
   const filterPanel = {
     sort: filters.sort,
     onSortChange: filters.setSort,
@@ -114,6 +142,18 @@ export function App() {
     content = (
       <EmptyState
         message="Sua vitrine ainda está vazia."
+        action={
+          <Button onClick={openAdd}>
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+            Adicionar produto
+          </Button>
+        }
+      />
+    );
+  } else if (loaded && wishlist.length === 0) {
+    content = (
+      <EmptyState
+        message="Você já comprou tudo da sua vitrine."
         action={
           <Button onClick={openAdd}>
             <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -146,11 +186,12 @@ export function App() {
         filters={filterPanel}
         filterActive={filters.hasActiveFilter}
         onAdd={openAdd}
+        onOpenPurchases={() => setPurchasesOpen(true)}
       />
 
       <main ref={mainRef} className={styles.main}>
         <PageTitle
-          total={products.length}
+          total={wishlist.length}
           visible={filters.visibleProducts.length}
           visibleTotalPrice={filters.visibleTotalPrice}
           filtering={filters.isFiltering}
@@ -177,6 +218,15 @@ export function App() {
       </Modal>
 
       <Modal
+        open={purchasesOpen}
+        onClose={() => setPurchasesOpen(false)}
+        labelledBy={PURCHASES_TITLE_ID}
+        size="side"
+      >
+        <PurchasesPanel products={products} onOpenProduct={setDetailId} />
+      </Modal>
+
+      <Modal
         open={detailProduct !== null}
         onClose={() => setDetailId(null)}
         labelledBy={PRODUCT_DETAIL_TITLE_ID}
@@ -187,7 +237,8 @@ export function App() {
             product={detailProduct}
             onEdit={() => openEdit(detailProduct.id)}
             onDelete={() => setDeleteId(detailProduct.id)}
-            onPriorityChange={(priority) => void setPriority(detailProduct, priority)}
+            onPriorityChange={(priority) => void setPriority(detailProduct.id, priority)}
+            onTogglePurchased={() => void togglePurchased(detailProduct)}
           />
         ) : null}
       </Modal>
@@ -252,6 +303,8 @@ export function App() {
           />
         ) : null}
       </Modal>
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </>
   );
 }
