@@ -11,9 +11,15 @@ export const SORT_OPTIONS: Array<{ value: SortOption; label: string }> = [
   { value: 'price-asc', label: 'Menor preço' },
   { value: 'price-desc', label: 'Maior preço' },
   { value: 'priority-desc', label: 'Maior prioridade' },
+  { value: 'store-asc', label: 'Loja (A–Z)' },
 ];
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+
+function compareStores(a: Product, b: Product): number {
+  if (!a.store || !b.store) return Number(!a.store) - Number(!b.store);
+  return collator.compare(a.store, b.store);
+}
 
 export function compareProducts(option: SortOption): (a: Product, b: Product) => number {
   switch (option) {
@@ -31,5 +37,7 @@ export function compareProducts(option: SortOption): (a: Product, b: Product) =>
       return (a, b) => b.price - a.price || b.createdAt - a.createdAt;
     case 'priority-desc':
       return (a, b) => priorityLevel(b.priority) - priorityLevel(a.priority) || b.createdAt - a.createdAt;
+    case 'store-asc':
+      return (a, b) => compareStores(a, b) || b.createdAt - a.createdAt;
   }
 }

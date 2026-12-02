@@ -25,6 +25,6 @@ export interface ProductInput {
   priority: Priority | null;
 }
 
-export type SortOption = 'recent' | 'oldest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'priority-desc';
+export type SortOption = 'recent' | 'oldest' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'priority-desc' | 'store-asc';
 
 export type ImportMode = 'replace' | 'merge';
