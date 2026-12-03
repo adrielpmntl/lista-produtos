@@ -39,7 +39,8 @@
 }
 
 .option:hover,
-.option[aria-checked='true'] {
+.option[aria-checked='true'],
+.option[aria-pressed='true'] {
   color: var(--color-text);
 }
 
@@ -54,6 +55,22 @@
 
 .option[aria-checked='true'] .marker {
   background: currentColor;
+}
+
+.checkbox {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid currentColor;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.option[aria-pressed='true'] .checkbox {
+  background: currentColor;
+}
+
+.dots {
+  margin-left: 2px;
 }
 
 .prices {

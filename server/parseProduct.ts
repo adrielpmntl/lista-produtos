@@ -1,6 +1,6 @@
 import { load, type CheerioAPI } from 'cheerio';
-import { detectCurrency, normalizeCurrency, parsePriceToCents } from './parsePrice.ts';
-import type { ExtractedPrice, ExtractResult } from './types.ts';
+import { detectCurrency, normalizeCurrency, parsePriceToCents } from './parsePrice.js';
+import type { ExtractedPrice, ExtractResult } from './types.js';
 
 type JsonObject = Record<string, unknown>;
 

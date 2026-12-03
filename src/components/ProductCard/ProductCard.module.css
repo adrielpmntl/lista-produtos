@@ -16,6 +16,18 @@
   outline-offset: 8px;
 }
 
+.media {
+  position: relative;
+  display: block;
+}
+
+.priority {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  color: var(--color-text-muted);
+}
+
 .name {
   margin-top: 24px;
   overflow: hidden;

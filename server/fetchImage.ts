@@ -1,4 +1,4 @@
-import { PAGE_HEADERS } from './browserHeaders.ts';
+import { PAGE_HEADERS } from './browserHeaders.js';
 
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 20 * 1024 * 1024;

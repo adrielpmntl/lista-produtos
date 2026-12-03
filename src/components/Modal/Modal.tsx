@@ -13,7 +13,7 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
-  size: 'form' | 'detail' | 'dialog';
+  size: 'form' | 'detail' | 'dialog' | 'side';
   children: ReactNode;
 }
 

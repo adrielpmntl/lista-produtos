@@ -1,12 +1,13 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { cx } from '../../lib/classNames';
 import { SUPPORTED_UPLOAD_TYPES } from '../../lib/image';
+import type { ImageValue } from '../../types/product';
 import { ProductImage } from '../ProductImage/ProductImage';
 import { TextButton } from '../TextButton/TextButton';
 import styles from './ImagePicker.module.css';
 
 interface ImagePickerProps {
-  image: Blob | null;
+  image: ImageValue;
   name: string;
   hasUpload: boolean;
   extracting: boolean;
@@ -63,7 +64,7 @@ export function ImagePicker({
         }}
       >
         {image ? (
-          <ProductImage blob={image} name={name || 'Imagem do produto'} variant="preview" />
+          <ProductImage image={image} name={name || 'Imagem do produto'} variant="preview" />
         ) : (
           <div className={styles.empty}>
             <p className={styles.hint}>Arraste uma imagem aqui ou cole com {PASTE_SHORTCUT}</p>

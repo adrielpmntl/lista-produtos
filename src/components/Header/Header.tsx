@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus, ShoppingBag } from 'lucide-react';
 import { useScrolled } from '../../hooks/useScrolled';
 import { cx } from '../../lib/classNames';
 import { Button } from '../Button/Button';
@@ -14,9 +14,18 @@ interface HeaderProps {
   filters: FilterPanelProps;
   filterActive: boolean;
   onAdd: () => void;
+  onOpenPurchases: () => void;
 }
 
-export function Header({ compact, query, onQueryChange, filters, filterActive, onAdd }: HeaderProps) {
+export function Header({
+  compact,
+  query,
+  onQueryChange,
+  filters,
+  filterActive,
+  onAdd,
+  onOpenPurchases,
+}: HeaderProps) {
   const scrolled = useScrolled();
 
   return (
@@ -34,6 +43,15 @@ export function Header({ compact, query, onQueryChange, filters, filterActive, o
       <nav className={styles.actions} aria-label="Ações da vitrine">
         <SearchToggle value={query} onChange={onQueryChange} compact={compact} />
         <FilterControl compact={compact} active={filterActive} {...filters} />
+        {compact ? (
+          <button type="button" className={styles.iconButton} onClick={onOpenPurchases} aria-label="Compras">
+            <ShoppingBag size={20} strokeWidth={1.25} />
+          </button>
+        ) : (
+          <button type="button" className={styles.textButton} onClick={onOpenPurchases}>
+            Compras
+          </button>
+        )}
         {compact ? (
           <button type="button" className={styles.addIcon} onClick={onAdd} aria-label="Adicionar produto">
             <Plus size={20} strokeWidth={1.5} />

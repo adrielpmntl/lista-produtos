@@ -1,68 +1,95 @@
-import { useCallback, useEffect, useState } from 'react';
-import { deleteProduct, getAllProducts, saveProduct, saveProducts } from '../lib/db';
-import { storeFromUrl } from '../lib/url';
-import type { ImportMode, Product, ProductInput } from '../types/product';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import * as repository from '../lib/productRepository';
+import type { ImportedProduct, ImportMode, Priority, Product, ProductInput } from '../types/product';
+
+export type ProductsStatus = 'loading' | 'ready' | 'error';
 
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<ProductsStatus>('loading');
+  const productsRef = useRef(products);
+  const statusRef = useRef(status);
 
   useEffect(() => {
-    let active = true;
-    getAllProducts()
-      .then((stored) => {
-        if (active) setProducts(stored);
-      })
-      .finally(() => {
-        if (active) setLoaded(true);
-      });
-    return () => {
-      active = false;
+    productsRef.current = products;
+    statusRef.current = status;
+  }, [products, status]);
+
+  const reload = useCallback(async () => {
+    if (statusRef.current !== 'ready') setStatus('loading');
+    try {
+      setProducts(await repository.listProducts());
+      setStatus('ready');
+    } catch {
+      setStatus((current) => (current === 'ready' ? 'ready' : 'error'));
+    }
+  }, []);
+
+  useEffect(() => {
+    void reload();
+    const handleOnline = () => {
+      if (statusRef.current === 'error') void reload();
     };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [reload]);
+
+  const replaceProduct = useCallback((product: Product) => {
+    productsRef.current = productsRef.current.map((item) => (item.id === product.id ? product : item));
+    setProducts((current) => current.map((item) => (item.id === product.id ? product : item)));
   }, []);
 
   const addProduct = useCallback(async (input: ProductInput) => {
-    const now = Date.now();
-    const product: Product = {
-      ...input,
-      id: crypto.randomUUID(),
-      store: storeFromUrl(input.url),
-      createdAt: now,
-      updatedAt: now,
-    };
-    await saveProduct(product);
+    const product = await repository.createProduct(input);
     setProducts((current) => [...current, product]);
     return product;
   }, []);
 
-  const updateProduct = useCallback(async (original: Product, input: ProductInput) => {
-    const product: Product = {
-      ...original,
-      ...input,
-      store: storeFromUrl(input.url),
-      updatedAt: Date.now(),
-    };
-    await saveProduct(product);
-    setProducts((current) => current.map((item) => (item.id === product.id ? product : item)));
-    return product;
-  }, []);
+  const updateProduct = useCallback(
+    async (original: Product, input: ProductInput) => {
+      const product = await repository.updateProduct(original, input);
+      replaceProduct(product);
+      return product;
+    },
+    [replaceProduct],
+  );
+
+  const setPriority = useCallback(
+    async (id: string, priority: Priority | null) => {
+      replaceProduct(await repository.patchProduct(id, { priority }));
+    },
+    [replaceProduct],
+  );
+
+  const setPurchasedAt = useCallback(
+    async (id: string, purchasedAt: number | null) => {
+      replaceProduct(await repository.patchProduct(id, { purchasedAt }));
+    },
+    [replaceProduct],
+  );
 
   const removeProduct = useCallback(async (id: string) => {
-    await deleteProduct(id);
+    const product = productsRef.current.find((item) => item.id === id);
+    if (!product) return;
+    await repository.deleteProduct(product);
     setProducts((current) => current.filter((item) => item.id !== id));
   }, []);
 
-  const importProducts = useCallback(async (incoming: Product[], mode: ImportMode) => {
-    if (mode === 'replace') {
-      await saveProducts(incoming, true);
-      setProducts(incoming);
-      return;
-    }
-    const existingIds = new Set((await getAllProducts()).map((product) => product.id));
-    const additions = incoming.filter((product) => !existingIds.has(product.id));
-    await saveProducts(additions, false);
-    setProducts((current) => [...current, ...additions]);
+  const importProducts = useCallback(async (incoming: ImportedProduct[], mode: ImportMode) => {
+    const inserted = await repository.importProducts(incoming, mode, productsRef.current);
+    setProducts((current) => (mode === 'replace' ? inserted : [...current, ...inserted]));
   }, []);
 
-  return { products, loaded, addProduct, updateProduct, removeProduct, importProducts };
+  return {
+    products,
+    status,
+    loaded: status === 'ready',
+    reload,
+    addProduct,
+    updateProduct,
+    setPriority,
+    setPurchasedAt,
+    removeProduct,
+    importProducts,
+  };
 }

@@ -2,7 +2,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react';
 import { cx } from '../../lib/classNames';
 import styles from './TextButton.module.css';
 
-type Tone = 'default' | 'muted' | 'danger';
+type Tone = 'default' | 'muted' | 'danger' | 'inverse';
 
 interface StyleProps {
   tone?: Tone;

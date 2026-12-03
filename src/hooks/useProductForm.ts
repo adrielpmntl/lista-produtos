@@ -4,7 +4,7 @@ import { extractFromUrl, isAbortError, type PriceIssue } from '../lib/extraction
 import { isSupportedUpload, optimizeImage } from '../lib/image';
 import { currencyName, formatForeignPrice } from '../lib/price';
 import { isHttpUrl, normalizeProductUrl } from '../lib/url';
-import type { Product, ProductInput } from '../types/product';
+import type { ImageValue, Priority, Product, ProductInput } from '../types/product';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const EXTRACT_DEBOUNCE_MS = 600;
@@ -41,8 +41,10 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
   const [url, setUrl] = useState(product?.url ?? '');
   const [name, setName] = useState(product?.name ?? '');
   const [price, setPriceState] = useState<number | null>(product?.price ?? null);
-  const [imageAuto, setImageAuto] = useState<Blob | null>(product?.imageAuto ?? null);
-  const [imageUpload, setImageUpload] = useState<Blob | null>(product?.imageUpload ?? null);
+  const [imageAuto, setImageAuto] = useState<ImageValue>(product?.imageAutoPath ?? null);
+  const [imageUpload, setImageUpload] = useState<ImageValue>(product?.imageUploadPath ?? null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [priority, setPriority] = useState<Priority | null>(product?.priority ?? null);
   const [status, setStatus] = useState<ExtractionStatus>('idle');
   const [priceIssue, setPriceIssue] = useState<PriceIssue | null>(null);
   const [imageMissing, setImageMissing] = useState(false);
@@ -168,21 +170,24 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
 
   const submit = useCallback(async () => {
     const nextErrors: FormErrors = {};
-    if (!url.trim()) nextErrors.url = 'Insira o link do produto.';
-    else if (!isHttpUrl(url)) nextErrors.url = 'Esse link não parece válido.';
+    if (url.trim() && !isHttpUrl(url)) nextErrors.url = 'Esse link não parece válido.';
     if (!name.trim()) nextErrors.name = 'Informe o nome do produto.';
     if (price === null) nextErrors.price = 'Informe o preço em reais.';
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0 || price === null) return false;
 
     setSubmitting(true);
+    setSubmitError(null);
     try {
-      await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload });
+      await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload, priority });
       return true;
+    } catch {
+      setSubmitError('Não foi possível salvar. Verifique sua conexão e tente de novo.');
+      return false;
     } finally {
       setSubmitting(false);
     }
-  }, [url, name, price, imageAuto, imageUpload, onSubmit]);
+  }, [url, name, price, imageAuto, imageUpload, priority, onSubmit]);
 
   const priceWarning = price === null && priceIssue ? describePriceIssue(priceIssue) : null;
   const imageWarning =
@@ -197,10 +202,12 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     price,
     imageAuto,
     imageUpload,
+    priority,
     image: imageUpload ?? imageAuto,
     isExtracting: status === 'loading',
     imageBusy,
     submitting,
+    submitError,
     errors,
     priceMessage: errors.price ?? priceWarning,
     imageMessage: imageWarning,
@@ -208,6 +215,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     changeUrl,
     changeName,
     changePrice,
+    changePriority: setPriority,
     uploadFile,
     uploadFromLink,
     removeUpload,

@@ -55,6 +55,26 @@
   max-width: 460px;
 }
 
+.side {
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 0;
+}
+
+.side .panel {
+  max-width: 480px;
+  height: 100%;
+  max-height: none;
+  border-right: 1px solid var(--color-line);
+  transform: translateX(-100%);
+  opacity: 1;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.visible.side .panel {
+  transform: none;
+}
+
 .close {
   position: absolute;
   top: 14px;
@@ -94,6 +114,18 @@
 
   .form .close,
   .detail .close {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: var(--color-bg);
+  }
+
+  .side .panel {
+    max-width: none;
+    border-right: 0;
+  }
+
+  .side .close {
     position: fixed;
     top: 10px;
     right: 10px;
