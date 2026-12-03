@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { requestImage } from '../lib/api';
 import { extractFromUrl, isAbortError, type PriceIssue } from '../lib/extraction';
 import { isSupportedUpload, optimizeImage } from '../lib/image';
+import { describeDataError } from '../lib/dataErrors';
 import { currencyName, formatForeignPrice } from '../lib/price';
 import { isHttpUrl, normalizeProductUrl } from '../lib/url';
 import type { ImageValue, Priority, Product, ProductInput } from '../types/product';
@@ -181,8 +182,8 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     try {
       await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload, priority });
       return true;
-    } catch {
-      setSubmitError('Não foi possível salvar. Verifique sua conexão e tente de novo.');
+    } catch (error) {
+      setSubmitError(describeDataError(error, 'save'));
       return false;
     } finally {
       setSubmitting(false);

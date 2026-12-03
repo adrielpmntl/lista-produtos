@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { describeDataError } from '../lib/dataErrors';
 import * as repository from '../lib/productRepository';
 import type { ImportedProduct, ImportMode, Priority, Product, ProductInput } from '../types/product';
 
@@ -7,6 +8,7 @@ export type ProductsStatus = 'loading' | 'ready' | 'error';
 export function useProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [status, setStatus] = useState<ProductsStatus>('loading');
+  const [loadError, setLoadError] = useState<string | null>(null);
   const productsRef = useRef(products);
   const statusRef = useRef(status);
 
@@ -19,8 +21,10 @@ export function useProducts() {
     if (statusRef.current !== 'ready') setStatus('loading');
     try {
       setProducts(await repository.listProducts());
+      setLoadError(null);
       setStatus('ready');
-    } catch {
+    } catch (error) {
+      setLoadError(describeDataError(error, 'load'));
       setStatus((current) => (current === 'ready' ? 'ready' : 'error'));
     }
   }, []);
@@ -83,6 +87,7 @@ export function useProducts() {
   return {
     products,
     status,
+    loadError,
     loaded: status === 'ready',
     reload,
     addProduct,
