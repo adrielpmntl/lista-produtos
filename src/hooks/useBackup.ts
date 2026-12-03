@@ -1,13 +1,12 @@
 import { useCallback, useState } from 'react';
 import { backupFileName, createBackup, downloadBlob, readBackup } from '../lib/backup';
+import { describeDataError } from '../lib/dataErrors';
 import type { ImportedProduct, ImportMode, Product } from '../types/product';
 
 export type BackupDialog =
   | { kind: 'choose'; products: ImportedProduct[] }
   | { kind: 'working'; message: string }
   | { kind: 'error'; message: string };
-
-const IMPORT_FAILED = 'Não foi possível importar. Verifique sua conexão e tente de novo.';
 
 export function useBackup(
   products: Product[],
@@ -24,8 +23,8 @@ export function useBackup(
       try {
         await importProducts(incoming, mode);
         setDialog(null);
-      } catch {
-        setDialog({ kind: 'error', message: IMPORT_FAILED });
+      } catch (error) {
+        setDialog({ kind: 'error', message: describeDataError(error, 'import') });
       }
     },
     [importProducts],

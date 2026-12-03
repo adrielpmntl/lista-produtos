@@ -15,6 +15,9 @@ create table if not exists public.products (
 
 create index if not exists products_user_id_idx on public.products (user_id);
 
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+
 alter table public.products enable row level security;
 
 drop policy if exists "products_select_own" on public.products;

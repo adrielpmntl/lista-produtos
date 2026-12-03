@@ -20,6 +20,7 @@ import { useProducts } from './hooks/useProducts';
 import { useBackup } from './hooks/useBackup';
 import { useScrollToTopOnChange } from './hooks/useScrollToTopOnChange';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { describeDataError } from './lib/dataErrors';
 import type { Theme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { Product, ProductInput } from './types/product';
@@ -38,7 +39,6 @@ function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-const SAVE_FAILED = 'Não foi possível salvar. Verifique sua conexão.';
 
 interface AppProps {
   theme: Theme;
@@ -52,6 +52,7 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
   const {
     products,
     status,
+    loadError,
     reload,
     loaded,
     addProduct,
@@ -116,7 +117,10 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
     [closeForm],
   );
 
-  const notifySaveFailed = useCallback(() => showToast({ message: SAVE_FAILED }), [showToast]);
+  const notifySaveFailed = useCallback(
+    (error: unknown) => showToast({ message: describeDataError(error, 'save') }),
+    [showToast],
+  );
 
   const confirmDelete = useCallback(async () => {
     if (!deleteId) return;
@@ -124,9 +128,9 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
       await removeProduct(deleteId);
       setDeleteId(null);
       setDetailId(null);
-    } catch {
+    } catch (error) {
       setDeleteId(null);
-      notifySaveFailed();
+      notifySaveFailed(error);
     }
   }, [deleteId, removeProduct, notifySaveFailed]);
 
@@ -142,8 +146,8 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
       const previous = product.purchasedAt;
       try {
         await setPurchasedAt(product.id, previous === null ? Date.now() : null);
-      } catch {
-        notifySaveFailed();
+      } catch (error) {
+        notifySaveFailed(error);
         return;
       }
       setDetailId(null);
@@ -176,7 +180,7 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
   } else if (status === 'error') {
     content = (
       <EmptyState
-        message="Sem conexão. Seus produtos aparecem quando a internet voltar."
+        message={loadError ?? 'Não foi possível carregar seus produtos.'}
         action={<TextButton onClick={() => void reload()}>Tentar de novo</TextButton>}
       />
     );
