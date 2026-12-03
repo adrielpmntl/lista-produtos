@@ -1,6 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL?.trim();
+function normalizeProjectUrl(value: string | undefined): string | undefined {
+  return value
+    ?.trim()
+    .replace(/\/+$/, '')
+    .replace(/\/(rest|auth|storage)\/v1$/, '');
+}
+
+const url = normalizeProjectUrl(import.meta.env.VITE_SUPABASE_URL);
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
 export const IMAGE_BUCKET = 'product-images';

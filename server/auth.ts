@@ -6,9 +6,11 @@ export interface SupabaseConfig {
 const AUTH_TIMEOUT_MS = 8000;
 
 export function readSupabaseConfig(env: Record<string, string | undefined>): SupabaseConfig | null {
-  const url = env.VITE_SUPABASE_URL?.trim();
+  const url = env.VITE_SUPABASE_URL?.trim()
+    .replace(/\/+$/, '')
+    .replace(/\/(rest|auth|storage)\/v1$/, '');
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
-  return url && key ? { url: url.replace(/\/+$/, ''), key } : null;
+  return url && key ? { url, key } : null;
 }
 
 export async function isAuthorized(request: Request, config: SupabaseConfig): Promise<boolean> {
