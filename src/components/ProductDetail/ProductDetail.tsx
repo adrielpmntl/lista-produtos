@@ -30,7 +30,7 @@ export function ProductDetail({
     <article className={styles.detail}>
       <ProductImage
         className={styles.image}
-        blob={product.imageUpload ?? product.imageAuto}
+        image={product.imageUploadPath ?? product.imageAutoPath}
         name={product.name}
         variant="detail"
       />

@@ -1,0 +1,49 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0 16px clamp(48px, 10vh, 120px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  height: var(--header-height);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-logo);
+  text-transform: uppercase;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  margin: auto 0;
+  padding-top: 24px;
+  animation: rise 700ms var(--ease-out) both;
+}
+
+.title {
+  margin-bottom: 40px;
+  font-size: clamp(40px, 5vw, 56px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: var(--tracking-title);
+  text-align: center;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (max-width: 767px) {
+  .brand {
+    font-size: 21px;
+    letter-spacing: 0.2em;
+  }
+}

@@ -22,7 +22,7 @@ export function ProductCard({ product, onOpen }: ProductCardProps) {
       aria-label={`${product.name}, ${price}${store}${priority}`}
     >
       <span className={styles.media}>
-        <ProductImage blob={product.imageUpload ?? product.imageAuto} name={product.name} />
+        <ProductImage image={product.imageUploadPath ?? product.imageAutoPath} name={product.name} />
         {product.priority ? <PriorityDots className={styles.priority} priority={product.priority} /> : null}
       </span>
       <span className={styles.name}>{product.name}</span>

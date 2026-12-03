@@ -2,4 +2,7 @@ node_modules
 dist
 *.tsbuildinfo
 .DS_Store
-logs
+.env
+.env.local
+.env.*.local
+.vercel

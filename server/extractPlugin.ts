@@ -1,80 +1,44 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Connect, Plugin } from 'vite';
-import { extractProduct } from './extractProduct.ts';
-import { fetchImage } from './fetchImage.ts';
-import { closeBrowser } from './renderPage.ts';
+import type { SupabaseConfig } from './auth.js';
+import { handleExtractRequest, handleImageRequest } from './handlers.js';
 
-function readHttpUrl(value: string | null): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
-  } catch {
-    return null;
+type Handler = (request: Request, config: SupabaseConfig | null) => Promise<Response>;
+
+function toRequest(request: IncomingMessage & { originalUrl?: string }): Request {
+  const headers = new Headers();
+  for (const [name, value] of Object.entries(request.headers)) {
+    if (typeof value === 'string') headers.set(name, value);
+    else if (Array.isArray(value)) headers.set(name, value.join(', '));
   }
+  return new Request(`http://localhost${request.originalUrl ?? request.url ?? '/'}`, { headers });
 }
 
-function queryOf(request: IncomingMessage): URLSearchParams {
-  return new URL(request.url ?? '/', 'http://localhost').searchParams;
+async function sendResponse(response: Response, target: ServerResponse): Promise<void> {
+  target.statusCode = response.status;
+  response.headers.forEach((value, name) => target.setHeader(name, value));
+  target.end(Buffer.from(await response.arrayBuffer()));
 }
 
-function sendJson(response: ServerResponse, status: number, payload: unknown): void {
-  response.statusCode = status;
-  response.setHeader('Content-Type', 'application/json; charset=utf-8');
-  response.setHeader('Cache-Control', 'no-store');
-  response.end(JSON.stringify(payload));
+function adapt(handler: Handler, config: SupabaseConfig | null): Connect.NextHandleFunction {
+  return (request, response) => {
+    void handler(toRequest(request), config).then((result) => sendResponse(result, response));
+  };
 }
 
-const handleExtract: Connect.NextHandleFunction = async (request, response) => {
-  const url = readHttpUrl(queryOf(request).get('url'));
-  if (!url) {
-    sendJson(response, 400, { error: 'invalid_url' });
-    return;
-  }
-  try {
-    sendJson(response, 200, await extractProduct(url));
-  } catch {
-    sendJson(response, 502, { error: 'unreachable' });
-  }
-};
-
-const handleImage: Connect.NextHandleFunction = async (request, response) => {
-  const query = queryOf(request);
-  const url = readHttpUrl(query.get('url'));
-  if (!url) {
-    sendJson(response, 400, { error: 'invalid_url' });
-    return;
-  }
-  try {
-    const image = await fetchImage(url, readHttpUrl(query.get('referer')));
-    response.statusCode = 200;
-    response.setHeader('Content-Type', image.contentType);
-    response.setHeader('Cache-Control', 'no-store');
-    response.end(image.body);
-  } catch {
-    sendJson(response, 502, { error: 'unreachable' });
-  }
-};
-
-function registerRoutes(middlewares: Connect.Server): void {
-  middlewares.use('/api/extract', handleExtract);
-  middlewares.use('/api/image', handleImage);
+function registerRoutes(middlewares: Connect.Server, config: SupabaseConfig | null): void {
+  middlewares.use('/api/extract', adapt(handleExtractRequest, config));
+  middlewares.use('/api/image', adapt(handleImageRequest, config));
 }
 
-export function extractPlugin(): Plugin {
+export function extractPlugin(config: SupabaseConfig | null): Plugin {
   return {
     name: 'vitrine-extract',
     configureServer(server) {
-      registerRoutes(server.middlewares);
-      server.httpServer?.on('close', () => {
-        void closeBrowser();
-      });
+      registerRoutes(server.middlewares, config);
     },
     configurePreviewServer(server) {
-      registerRoutes(server.middlewares);
-      server.httpServer?.on('close', () => {
-        void closeBrowser();
-      });
+      registerRoutes(server.middlewares, config);
     },
   };
 }

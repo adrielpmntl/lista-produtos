@@ -20,7 +20,7 @@ export function PurchaseRow({ product, onOpen }: PurchaseRowProps) {
       <button type="button" className={styles.row} onClick={() => onOpen(product.id)}>
         <ProductImage
           className={styles.thumb}
-          blob={product.imageUpload ?? product.imageAuto}
+          image={product.imageUploadPath ?? product.imageAutoPath}
           name={product.name}
           variant="thumb"
         />

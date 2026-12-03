@@ -4,7 +4,7 @@ import { extractFromUrl, isAbortError, type PriceIssue } from '../lib/extraction
 import { isSupportedUpload, optimizeImage } from '../lib/image';
 import { currencyName, formatForeignPrice } from '../lib/price';
 import { isHttpUrl, normalizeProductUrl } from '../lib/url';
-import type { Priority, Product, ProductInput } from '../types/product';
+import type { ImageValue, Priority, Product, ProductInput } from '../types/product';
 import { useDebouncedValue } from './useDebouncedValue';
 
 const EXTRACT_DEBOUNCE_MS = 600;
@@ -41,8 +41,9 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
   const [url, setUrl] = useState(product?.url ?? '');
   const [name, setName] = useState(product?.name ?? '');
   const [price, setPriceState] = useState<number | null>(product?.price ?? null);
-  const [imageAuto, setImageAuto] = useState<Blob | null>(product?.imageAuto ?? null);
-  const [imageUpload, setImageUpload] = useState<Blob | null>(product?.imageUpload ?? null);
+  const [imageAuto, setImageAuto] = useState<ImageValue>(product?.imageAutoPath ?? null);
+  const [imageUpload, setImageUpload] = useState<ImageValue>(product?.imageUploadPath ?? null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [priority, setPriority] = useState<Priority | null>(product?.priority ?? null);
   const [status, setStatus] = useState<ExtractionStatus>('idle');
   const [priceIssue, setPriceIssue] = useState<PriceIssue | null>(null);
@@ -176,9 +177,13 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     if (Object.keys(nextErrors).length > 0 || price === null) return false;
 
     setSubmitting(true);
+    setSubmitError(null);
     try {
       await onSubmit({ url: url.trim(), name: name.trim(), price, imageAuto, imageUpload, priority });
       return true;
+    } catch {
+      setSubmitError('Não foi possível salvar. Verifique sua conexão e tente de novo.');
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -202,6 +207,7 @@ export function useProductForm({ product, products, onSubmit }: UseProductFormOp
     isExtracting: status === 'loading',
     imageBusy,
     submitting,
+    submitError,
     errors,
     priceMessage: errors.price ?? priceWarning,
     imageMessage: imageWarning,

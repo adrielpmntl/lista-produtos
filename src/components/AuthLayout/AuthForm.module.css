@@ -1,0 +1,24 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.error {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--color-accent);
+  text-align: center;
+}
+
+.info {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+}

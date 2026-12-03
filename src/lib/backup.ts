@@ -1,13 +1,15 @@
-import type { Product } from '../types/product';
+import type { ImportedProduct, Product } from '../types/product';
 import { formatIsoDay } from './date';
-import { normalizePriority } from './priority';
 import { blobToDataUrl, dataUrlToBlob } from './image';
+import { loadImageBlob } from './imageCache';
+import { normalizePriority } from './priority';
 import { storeFromUrl } from './url';
 
 const BACKUP_APP = 'vitrine';
-const BACKUP_VERSION = 1;
+const BACKUP_VERSION = 2;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-interface BackupProduct extends Omit<Product, 'imageAuto' | 'imageUpload'> {
+interface BackupProduct extends Omit<Product, 'imageAutoPath' | 'imageUploadPath'> {
   imageAuto: string | null;
   imageUpload: string | null;
 }
@@ -19,11 +21,21 @@ interface BackupFile {
   products: BackupProduct[];
 }
 
+async function imageAsDataUrl(path: string | null): Promise<string | null> {
+  if (!path) return null;
+  try {
+    return await blobToDataUrl(await loadImageBlob(path));
+  } catch {
+    return null;
+  }
+}
+
 async function toBackupProduct(product: Product): Promise<BackupProduct> {
+  const { imageAutoPath, imageUploadPath, ...rest } = product;
   return {
-    ...product,
-    imageAuto: product.imageAuto ? await blobToDataUrl(product.imageAuto) : null,
-    imageUpload: product.imageUpload ? await blobToDataUrl(product.imageUpload) : null,
+    ...rest,
+    imageAuto: await imageAsDataUrl(imageAutoPath),
+    imageUpload: await imageAsDataUrl(imageUploadPath),
   };
 }
 
@@ -61,13 +73,15 @@ async function optionalImage(value: unknown): Promise<Blob | null> {
   return dataUrlToBlob(value);
 }
 
-async function fromBackupProduct(value: unknown): Promise<Product> {
+async function fromBackupProduct(value: unknown): Promise<ImportedProduct> {
   if (!isRecord(value)) throw new Error('Invalid product');
   const { id, url, name, price, store, createdAt, updatedAt } = value;
   if (
     typeof id !== 'string' ||
+    !UUID_PATTERN.test(id) ||
     typeof url !== 'string' ||
     typeof name !== 'string' ||
+    !name.trim() ||
     typeof price !== 'number' ||
     !Number.isSafeInteger(price) ||
     price <= 0 ||
@@ -90,7 +104,7 @@ async function fromBackupProduct(value: unknown): Promise<Product> {
   };
 }
 
-export async function readBackup(file: File): Promise<Product[]> {
+export async function readBackup(file: File): Promise<ImportedProduct[]> {
   const parsed: unknown = JSON.parse(await file.text());
   if (!isRecord(parsed) || parsed.app !== BACKUP_APP || !Array.isArray(parsed.products)) {
     throw new Error('Invalid backup');

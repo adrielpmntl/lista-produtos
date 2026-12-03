@@ -1,22 +1,24 @@
 import { useState } from 'react';
+import { useImageUrl } from '../../hooks/useImageUrl';
 import { cx } from '../../lib/classNames';
-import { useObjectUrl } from '../../hooks/useObjectUrl';
+import type { ImageValue } from '../../types/product';
 import styles from './ProductImage.module.css';
 
 interface ProductImageProps {
-  blob: Blob | null;
+  image: ImageValue;
   name: string;
   variant?: 'card' | 'detail' | 'preview' | 'thumb';
   className?: string;
 }
 
-export function ProductImage({ blob, name, variant = 'card', className }: ProductImageProps) {
-  const url = useObjectUrl(blob);
+export function ProductImage({ image, name, variant = 'card', className }: ProductImageProps) {
+  const { url, failed } = useImageUrl(image);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const showPlaceholder = image === null || failed;
 
   return (
     <div className={cx(styles.tile, styles[variant], className)}>
-      {blob === null ? (
+      {showPlaceholder ? (
         <span className={styles.placeholder} aria-hidden="true">
           {name}
         </span>

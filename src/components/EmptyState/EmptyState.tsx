@@ -3,7 +3,7 @@ import styles from './EmptyState.module.css';
 
 interface EmptyStateProps {
   message: string;
-  action: ReactNode;
+  action?: ReactNode;
 }
 
 export function EmptyState({ message, action }: EmptyStateProps) {

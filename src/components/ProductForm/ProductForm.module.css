@@ -53,6 +53,13 @@
   color: var(--color-accent);
 }
 
+.submitError {
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--color-accent);
+  text-align: right;
+}
+
 .actions {
   display: flex;
   align-items: center;

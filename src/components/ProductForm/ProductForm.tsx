@@ -117,6 +117,11 @@ export function ProductForm({ product, products, onSubmit, onCancel, onViewProdu
           />
           <PriorityPicker id="form-priority" value={form.priority} onChange={form.changePriority} />
 
+          {form.submitError ? (
+            <p className={styles.submitError} role="alert">
+              {form.submitError}
+            </p>
+          ) : null}
           <div className={styles.actions}>
             <TextButton onClick={onCancel}>Cancelar</TextButton>
             <Button type="submit" disabled={busy}>

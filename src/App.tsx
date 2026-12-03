@@ -7,6 +7,7 @@ import { Footer } from './components/Footer/Footer';
 import { Gallery } from './components/Gallery/Gallery';
 import { Header } from './components/Header/Header';
 import { Modal } from './components/Modal/Modal';
+import { OfflineNotice } from './components/OfflineNotice/OfflineNotice';
 import { PageTitle } from './components/PageTitle/PageTitle';
 import { PRODUCT_DETAIL_TITLE_ID, ProductDetail } from './components/ProductDetail/ProductDetail';
 import { PRODUCT_FORM_TITLE_ID, ProductForm } from './components/ProductForm/ProductForm';
@@ -18,7 +19,8 @@ import { useProductFilters } from './hooks/useProductFilters';
 import { useProducts } from './hooks/useProducts';
 import { useBackup } from './hooks/useBackup';
 import { useScrollToTopOnChange } from './hooks/useScrollToTopOnChange';
-import { useTheme } from './hooks/useTheme';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import type { Theme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { Product, ProductInput } from './types/product';
 import styles from './App.module.css';
@@ -36,11 +38,21 @@ function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-export function App() {
-  const { theme, setTheme } = useTheme();
+const SAVE_FAILED = 'Não foi possível salvar. Verifique sua conexão.';
+
+interface AppProps {
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
+  onSignOut: () => void;
+}
+
+export function App({ theme, onThemeChange, onSignOut }: AppProps) {
   const compact = useMediaQuery(MOBILE_QUERY);
+  const online = useOnlineStatus();
   const {
     products,
+    status,
+    reload,
     loaded,
     addProduct,
     updateProduct,
@@ -104,25 +116,46 @@ export function App() {
     [closeForm],
   );
 
+  const notifySaveFailed = useCallback(() => showToast({ message: SAVE_FAILED }), [showToast]);
+
   const confirmDelete = useCallback(async () => {
     if (!deleteId) return;
-    await removeProduct(deleteId);
-    setDeleteId(null);
-    setDetailId(null);
-  }, [deleteId, removeProduct]);
+    try {
+      await removeProduct(deleteId);
+      setDeleteId(null);
+      setDetailId(null);
+    } catch {
+      setDeleteId(null);
+      notifySaveFailed();
+    }
+  }, [deleteId, removeProduct, notifySaveFailed]);
+
+  const changePriority = useCallback(
+    (id: string, priority: Product['priority']) => {
+      setPriority(id, priority).catch(notifySaveFailed);
+    },
+    [setPriority, notifySaveFailed],
+  );
 
   const togglePurchased = useCallback(
     async (product: Product) => {
       const previous = product.purchasedAt;
-      await setPurchasedAt(product.id, previous === null ? Date.now() : null);
+      try {
+        await setPurchasedAt(product.id, previous === null ? Date.now() : null);
+      } catch {
+        notifySaveFailed();
+        return;
+      }
       setDetailId(null);
       showToast({
         message: previous === null ? `${product.name} foi para Compras` : `${product.name} voltou para a vitrine`,
         actionLabel: 'Desfazer',
-        onAction: () => void setPurchasedAt(product.id, previous),
+        onAction: () => {
+          setPurchasedAt(product.id, previous).catch(notifySaveFailed);
+        },
       });
     },
-    [setPurchasedAt, showToast],
+    [setPurchasedAt, showToast, notifySaveFailed],
   );
 
   const filterPanel = {
@@ -138,7 +171,16 @@ export function App() {
   };
 
   let content = null;
-  if (loaded && products.length === 0) {
+  if (status === 'loading') {
+    content = <EmptyState message="Carregando…" />;
+  } else if (status === 'error') {
+    content = (
+      <EmptyState
+        message="Sem conexão. Seus produtos aparecem quando a internet voltar."
+        action={<TextButton onClick={() => void reload()}>Tentar de novo</TextButton>}
+      />
+    );
+  } else if (loaded && products.length === 0) {
     content = (
       <EmptyState
         message="Sua vitrine ainda está vazia."
@@ -190,6 +232,7 @@ export function App() {
       />
 
       <main ref={mainRef} className={styles.main}>
+        {online ? null : <OfflineNotice />}
         <PageTitle
           total={wishlist.length}
           visible={filters.visibleProducts.length}
@@ -201,7 +244,8 @@ export function App() {
 
       <Footer
         theme={theme}
-        onThemeChange={setTheme}
+        onThemeChange={onThemeChange}
+        onSignOut={onSignOut}
         onExport={backup.exportBackup}
         onImportFile={backup.importFile}
       />
@@ -237,7 +281,7 @@ export function App() {
             product={detailProduct}
             onEdit={() => openEdit(detailProduct.id)}
             onDelete={() => setDeleteId(detailProduct.id)}
-            onPriorityChange={(priority) => void setPriority(detailProduct.id, priority)}
+            onPriorityChange={(priority) => changePriority(detailProduct.id, priority)}
             onTogglePurchased={() => void togglePurchased(detailProduct)}
           />
         ) : null}
@@ -290,10 +334,12 @@ export function App() {
               </>
             }
           />
+        ) : importDialog?.kind === 'working' ? (
+          <DialogContent titleId={IMPORT_TITLE_ID} title="Backup" body={<p>{importDialog.message}</p>} actions={null} />
         ) : importDialog?.kind === 'error' ? (
           <DialogContent
             titleId={IMPORT_TITLE_ID}
-            title="Não foi possível importar"
+            title="Algo deu errado"
             body={<p>{importDialog.message}</p>}
             actions={
               <Button size="compact" onClick={backup.closeDialog}>
