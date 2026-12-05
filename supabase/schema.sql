@@ -65,3 +65,20 @@ drop policy if exists "product_images_delete_own" on storage.objects;
 create policy "product_images_delete_own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'product-images' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;

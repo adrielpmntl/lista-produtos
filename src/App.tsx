@@ -27,6 +27,7 @@ import type { Product, ProductInput } from './types/product';
 import styles from './App.module.css';
 
 const DELETE_TITLE_ID = 'delete-title';
+const DELETE_ACCOUNT_TITLE_ID = 'delete-account-title';
 const IMPORT_TITLE_ID = 'import-title';
 
 interface FormState {
@@ -44,9 +45,10 @@ interface AppProps {
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
   onSignOut: () => void;
+  onDeleteAccount: (products: Product[]) => Promise<void>;
 }
 
-export function App({ theme, onThemeChange, onSignOut }: AppProps) {
+export function App({ theme, onThemeChange, onSignOut, onDeleteAccount }: AppProps) {
   const compact = useMediaQuery(MOBILE_QUERY);
   const online = useOnlineStatus();
   const {
@@ -73,6 +75,8 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [purchasesOpen, setPurchasesOpen] = useState(false);
+  const [accountDialog, setAccountDialog] = useState<'closed' | 'confirm' | 'deleting'>('closed');
+  const [accountError, setAccountError] = useState<string | null>(null);
 
   const editingProduct = useMemo(
     () => products.find((product) => product.id === form.productId) ?? null,
@@ -162,6 +166,22 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
     [setPurchasedAt, showToast, notifySaveFailed],
   );
 
+  const openDeleteAccount = useCallback(() => {
+    setAccountError(null);
+    setAccountDialog('confirm');
+  }, []);
+
+  const confirmDeleteAccount = useCallback(async () => {
+    setAccountDialog('deleting');
+    setAccountError(null);
+    try {
+      await onDeleteAccount(products);
+    } catch (error) {
+      setAccountError(describeDataError(error, 'delete'));
+      setAccountDialog('confirm');
+    }
+  }, [onDeleteAccount, products]);
+
   const filterPanel = {
     sort: filters.sort,
     onSortChange: filters.setSort,
@@ -250,6 +270,7 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
         theme={theme}
         onThemeChange={onThemeChange}
         onSignOut={onSignOut}
+        onDeleteAccount={openDeleteAccount}
         onExport={backup.exportBackup}
         onImportFile={backup.importFile}
       />
@@ -352,6 +373,46 @@ export function App({ theme, onThemeChange, onSignOut }: AppProps) {
             }
           />
         ) : null}
+      </Modal>
+
+      <Modal
+        open={accountDialog !== 'closed'}
+        onClose={() => setAccountDialog((current) => (current === 'deleting' ? current : 'closed'))}
+        labelledBy={DELETE_ACCOUNT_TITLE_ID}
+        size="dialog"
+      >
+        <DialogContent
+          titleId={DELETE_ACCOUNT_TITLE_ID}
+          title="Excluir sua conta?"
+          body={
+            <>
+              <p>
+                Isso apaga sua conta, {pluralize(products.length, 'produto', 'produtos')} e todas as fotos. Não dá
+                para desfazer. Se quiser guardar uma cópia, exporte o backup antes.
+              </p>
+              {accountError ? (
+                <p className={styles.dialogError} role="alert">
+                  {accountError}
+                </p>
+              ) : null}
+            </>
+          }
+          cancel={
+            <TextButton onClick={() => setAccountDialog('closed')} disabled={accountDialog === 'deleting'}>
+              Cancelar
+            </TextButton>
+          }
+          actions={
+            <Button
+              variant="danger"
+              size="compact"
+              disabled={accountDialog === 'deleting'}
+              onClick={() => void confirmDeleteAccount()}
+            >
+              {accountDialog === 'deleting' ? 'Excluindo…' : 'Excluir conta'}
+            </Button>
+          }
+        />
       </Modal>
 
       <Toast toast={toast} onDismiss={dismissToast} />

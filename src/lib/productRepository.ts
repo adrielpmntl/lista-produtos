@@ -169,6 +169,12 @@ export async function patchProduct(
   return fromRow(data as ProductRow);
 }
 
+export async function deleteAccountData(products: Product[]): Promise<void> {
+  await removeFiles(products.flatMap((product) => [product.imageAutoPath, product.imageUploadPath]));
+  const { error } = await getSupabase().rpc('delete_own_account');
+  if (error) throw error;
+}
+
 export async function deleteProduct(product: Product): Promise<void> {
   const { error } = await getSupabase().from(TABLE).delete().eq('id', product.id);
   if (error) throw error;
