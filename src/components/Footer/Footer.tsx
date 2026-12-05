@@ -9,9 +9,10 @@ interface FooterProps {
   onExport: () => void;
   onImportFile: (file: File) => void;
   onSignOut: () => void;
+  onDeleteAccount: () => void;
 }
 
-export function Footer({ theme, onThemeChange, onExport, onImportFile, onSignOut }: FooterProps) {
+export function Footer({ theme, onThemeChange, onExport, onImportFile, onSignOut, onDeleteAccount }: FooterProps) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -62,6 +63,10 @@ export function Footer({ theme, onThemeChange, onExport, onImportFile, onSignOut
         <span className={styles.separator} aria-hidden="true" />
         <TextButton tone="muted" onClick={onSignOut}>
           Sair
+        </TextButton>
+        <span className={styles.separator} aria-hidden="true" />
+        <TextButton tone="muted" onClick={onDeleteAccount}>
+          Excluir conta
         </TextButton>
       </div>
     </footer>

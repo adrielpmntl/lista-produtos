@@ -5,6 +5,11 @@ import { getSupabase } from '../lib/supabase';
 
 export const MIN_PASSWORD_LENGTH = 6;
 
+export interface SignInResult {
+  error: string | null;
+  needsConfirmation: boolean;
+}
+
 function describeAuthError(error: AuthError): string {
   if (error.status !== undefined && error.status >= 500) {
     return 'O Supabase não respondeu. Se o projeto estiver pausado, reative-o no painel do Supabase e tente de novo.';
@@ -16,7 +21,12 @@ function describeAuthError(error: AuthError): string {
     case 'invalid_credentials':
       return 'E-mail ou senha incorretos.';
     case 'email_not_confirmed':
-      return 'Este e-mail ainda não foi confirmado. No painel do Supabase, em Authentication → Users, confirme o usuário.';
+      return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
+    case 'signup_disabled':
+      return 'O cadastro de novas contas está desativado no momento.';
+    case 'email_address_invalid':
+    case 'validation_failed':
+      return 'Esse e-mail não parece válido.';
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
@@ -62,8 +72,30 @@ export function useAuth() {
     };
   }, []);
 
-  const signIn = useCallback(async (email: string, password: string): Promise<string | null> => {
+  const signIn = useCallback(async (email: string, password: string): Promise<SignInResult> => {
     const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
+    return {
+      error: error ? describeAuthError(error) : null,
+      needsConfirmation: error?.code === 'email_not_confirmed',
+    };
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string): Promise<string | null> => {
+    const { error } = await getSupabase().auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    if (!error || error.code === 'user_already_exists' || error.code === 'email_exists') return null;
+    return describeAuthError(error);
+  }, []);
+
+  const resendConfirmation = useCallback(async (email: string): Promise<string | null> => {
+    const { error } = await getSupabase().auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin },
+    });
     return error ? describeAuthError(error) : null;
   }, []);
 
@@ -85,5 +117,20 @@ export function useAuth() {
     await getSupabase().auth.signOut();
   }, []);
 
-  return { session, ready, recovering, signIn, sendPasswordReset, updatePassword, signOut };
+  const signOutLocally = useCallback(async () => {
+    await getSupabase().auth.signOut({ scope: 'local' });
+  }, []);
+
+  return {
+    session,
+    ready,
+    recovering,
+    signIn,
+    signUp,
+    resendConfirmation,
+    sendPasswordReset,
+    updatePassword,
+    signOut,
+    signOutLocally,
+  };
 }

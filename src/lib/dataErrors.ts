@@ -1,4 +1,4 @@
-export type DataAction = 'load' | 'save' | 'import';
+export type DataAction = 'load' | 'save' | 'import' | 'delete';
 
 const SETUP_HINT = 'Rode de novo o arquivo supabase/schema.sql no SQL Editor do Supabase e recarregue a página.';
 
@@ -6,12 +6,14 @@ const OFFLINE: Record<DataAction, string> = {
   load: 'Sem conexão. Seus produtos aparecem quando a internet voltar.',
   save: 'Não foi possível salvar. Verifique sua conexão.',
   import: 'Não foi possível importar. Verifique sua conexão e tente de novo.',
+  delete: 'Não foi possível excluir a conta. Verifique sua conexão e tente de novo.',
 };
 
 const FALLBACK: Record<DataAction, string> = {
   load: 'Não foi possível carregar seus produtos.',
   save: 'Não foi possível salvar.',
   import: 'Não foi possível importar.',
+  delete: 'Não foi possível excluir a conta.',
 };
 
 interface ErrorShape {
@@ -45,6 +47,9 @@ export function describeDataError(error: unknown, action: DataAction): string {
   if (isNetworkFailure(error, message)) return OFFLINE[action];
   if (code === 'PGRST205' || code === '42P01') {
     return `A tabela de produtos não foi encontrada no Supabase. ${SETUP_HINT}`;
+  }
+  if (code === 'PGRST202' || code === '42883') {
+    return `A função de excluir conta não existe no Supabase. ${SETUP_HINT}`;
   }
   if (code === '42501') {
     return `O Supabase não liberou o acesso à tabela de produtos. ${SETUP_HINT}`;
